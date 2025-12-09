@@ -37,7 +37,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   void _listenToAuthState() {
     _authStateSubscription = authRepository.authStateChanges.listen((user) {
-      // Manejar cambios de estado de autenticación
+      if (user != null) {
+        add(const AuthCheckRequested());
+      }
     });
   }
 
@@ -55,6 +57,27 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
+  Future<void> _onSignUpRequested(
+    AuthSignUpRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading(message: 'Creando cuenta...'));
+    final result = await signUpUseCase(
+      SignUpParams(
+        email: event.email,
+        password: event.password,
+        fullName: event.fullName,
+      ),
+    );
+    result.fold(
+      (failure) => emit(AuthError(message: failure.message)),
+      (user) => emit(AuthSignUpSuccess(
+        email: user.email,
+        requiresEmailConfirmation: !user.emailConfirmed,
+      )),
+    );
+  }
+
   Future<void> _onSignInRequested(
     AuthSignInRequested event,
     Emitter<AuthState> emit,
@@ -69,7 +92,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  // Implementar el resto de los handlers...
+  Future<void> _onSignOutRequested(
+    AuthSignOutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading(message: 'Cerrando sesión...'));
+    final result = await signOutUseCase(const NoParams());
+    result.fold(
+      (failure) => emit(AuthError(message: failure.message)),
+      (_) => emit(const AuthUnauthenticated()),
+    );
+  }
+
+  Future<void> _onPasswordResetRequested(
+    AuthPasswordResetRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading(message: 'Enviando email...'));
+    final result = await sendPasswordResetUseCase(
+      SendPasswordResetParams(email: event.email),
+    );
+    result.fold(
+      (failure) => emit(AuthError(message: failure.message)),
+      (_) => emit(AuthPasswordResetSent(email: event.email)),
+    );
+  }
 
   @override
   Future<void> close() {
