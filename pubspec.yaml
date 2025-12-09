@@ -1,0 +1,39 @@
+name: flutter_login
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+
+  # Backend
+  supabase_flutter: ^2.8.0
+
+  # Dependency Injection
+  get_it: ^8.0.2
+
+  # Utils
+  dartz: ^0.10.1
+  flutter_dotenv: ^5.2.1
+
+  # UI
+  google_fonts: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  bloc_test: ^9.1.7
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+
